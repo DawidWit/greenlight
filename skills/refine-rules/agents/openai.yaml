@@ -1,0 +1,4 @@
+interface:
+  display_name: "Refine Rules"
+  short_description: "Turn repeated review comments into clear repository rules"
+  default_prompt: "Use $refine-rules to turn this month's review comments into repository rules."
