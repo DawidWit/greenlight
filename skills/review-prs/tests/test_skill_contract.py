@@ -150,6 +150,16 @@ class SkillContractTests(unittest.TestCase):
     def test_bot_pull_requests_are_skipped(self):
         self.assert_phrases(("Pull requests from bots are skipped",))
 
+    def test_recent_prs_and_paced_comments(self):
+        self.assert_phrases(
+            (
+                "opened in the last 30 days",
+                "post_review_comments.py",
+                "20 to 60 seconds",
+                "in the background",
+            )
+        )
+
     def test_is_concise(self):
         self.assertLessEqual(len(self.raw_skill.splitlines()), MAX_SKILL_LINES)
         self.assertNotIn("TODO", self.raw_skill)

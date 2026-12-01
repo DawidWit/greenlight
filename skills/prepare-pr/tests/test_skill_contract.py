@@ -166,6 +166,34 @@ class SkillContractTests(unittest.TestCase):
             self.skill,
         )
 
+    def test_self_review_covers_bugs_in_a_fresh_context(self):
+        reviewing = normalize(reference_path("reviewing").read_text(encoding="utf-8"))
+        for phrase in ("**Bugs:**", "**Standards:**", "**Scope:**", "did not write"):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, reviewing)
+        self.assertIn("Bugs, Standards and Scope", self.skill)
+
+    def test_review_findings_wait_for_the_user(self):
+        reviewing = normalize(reference_path("reviewing").read_text(encoding="utf-8"))
+        for phrase in (
+            "Change nothing after the review until the user picks what to fix.",
+            "Which findings should I fix?",
+            "**Ticket:**",
+            "**Code:**",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, reviewing)
+        self.assertIn("which review findings to fix", self.skill)
+
+    def test_status_lines_use_colored_dots(self):
+        publishing = reference_path("publishing").read_text(encoding="utf-8")
+        slicing = reference_path("slicing").read_text(encoding="utf-8")
+        for dot in ("🟢", "🟡", "🔴"):
+            with self.subTest(dot=dot):
+                self.assertIn(dot, publishing)
+        self.assertIn("🟢 PR open", slicing)
+        self.assertIn("🟡 waiting for PO", slicing)
+
     def test_review_focus_rules(self):
         for phrase in (
             "git worktree",

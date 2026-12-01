@@ -20,8 +20,10 @@ and read it one PR at a time.
 python3 <skill-directory>/scripts/collect_review_requests.py collect > <output-file>
 ```
 
-Without options it collects open, non-draft PRs that request the user's
-review, directly or through a team. Pull requests from bots are skipped
+Without options it collects open, non-draft PRs opened in the last 30 days
+that request the user's review, directly or through a team. Older PRs are
+left out; a PR named with `--pr` is collected at any age. Pull requests from
+bots are skipped
 (Renovate, Dependabot and any other `app/...` or `...[bot]` author). When the user names PRs, collect only
 those, requested or not, with `collect --pr <owner/repo>#<number>` (repeat
 `--pr` for each). GitHub drops the review request after a review, so a named

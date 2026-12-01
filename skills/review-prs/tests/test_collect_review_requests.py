@@ -2,6 +2,7 @@ import importlib.util
 import json
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -16,6 +17,10 @@ SPEC = importlib.util.spec_from_file_location(
 collect = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
 SPEC.loader.exec_module(collect)
+
+
+NOW = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
+RECENT = "2026-11-28T09:00:00Z"
 
 
 class RecordingRunner:
@@ -192,11 +197,38 @@ class ReviewRequestTests(unittest.TestCase):
             {"number": 3, "author": {"login": "app/github-actions"}},
             {"number": 4, "author": {"login": "ola", "is_bot": False}},
         ]
+        for request in requests:
+            request["createdAt"] = RECENT
         runner = RecordingRunner([json.dumps(requests)])
 
-        result = collect.list_review_requests("acme/widgets", runner=runner)
+        result = collect.list_review_requests(
+            "acme/widgets", runner=runner, now=NOW
+        )
 
         self.assertEqual([pr["number"] for pr in result], [4])
+
+    def test_list_review_requests_keeps_only_the_last_30_days(self):
+        requests = [
+            {"number": 1, "author": {"login": "ola"}, "createdAt": RECENT},
+            {
+                "number": 2,
+                "author": {"login": "ola"},
+                "createdAt": "2026-11-01T12:00:00Z",
+            },
+            {
+                "number": 3,
+                "author": {"login": "ola"},
+                "createdAt": "2026-10-31T11:59:59Z",
+            },
+        ]
+        runner = RecordingRunner([json.dumps(requests)])
+
+        result = collect.list_review_requests(
+            "acme/widgets", runner=runner, now=NOW
+        )
+
+        self.assertEqual([pr["number"] for pr in result], [1, 2])
+        self.assertIn("createdAt", collect.REQUEST_FIELDS.split(","))
 
     def test_ticket_keys_are_unique_and_ordered(self):
         self.assertEqual(
@@ -375,6 +407,7 @@ class CollectionTests(unittest.TestCase):
             "title": "feat(SHOP-300): part 1",
             "headRefName": "feat/SHOP-300/part-1",
             "baseRefName": "main",
+            "createdAt": RECENT,
         }
         open_prs = [
             request,
@@ -403,6 +436,7 @@ class CollectionTests(unittest.TestCase):
             {"path": "/tmp/shop", "repository": "acme/shop"},
             viewer="dawid",
             runner=runner,
+            now=NOW,
         )
 
         pull_request = result["pull_requests"][0]
@@ -418,8 +452,8 @@ class CollectionTests(unittest.TestCase):
         self.assertEqual(pull_request["details"]["headRefOid"], "h1")
 
     def test_one_failing_pr_does_not_stop_the_others(self):
-        first = {"number": 1, "title": "a", "headRefName": "a"}
-        second = {"number": 2, "title": "b", "headRefName": "b"}
+        first = {"number": 1, "title": "a", "headRefName": "a", "createdAt": RECENT}
+        second = {"number": 2, "title": "b", "headRefName": "b", "createdAt": RECENT}
         runner = RecordingRunner(
             [
                 json.dumps([first, second]),
@@ -438,6 +472,7 @@ class CollectionTests(unittest.TestCase):
             {"path": "/tmp/shop", "repository": "acme/shop"},
             viewer="dawid",
             runner=runner,
+            now=NOW,
         )
 
         broken, working = result["pull_requests"]
@@ -451,6 +486,7 @@ class CollectionTests(unittest.TestCase):
             {"path": "/tmp/shop", "repository": "acme/shop"},
             viewer="dawid",
             runner=runner,
+            now=NOW,
         )
 
         self.assertEqual(result["pull_requests"], [])

@@ -12,7 +12,7 @@ Split the work into slices before you write a plan. One slice is one branch and 
 
 ## Special slices
 
-- **Waiting for the PO.** A part that depends on an open PO question becomes its own later slice with status `waiting for PO`. The slices before it do not include it and do not prepare for it.
+- **Waiting for the PO.** A part that depends on an open PO question becomes its own later slice with status `🟡 waiting for PO`. The slices before it do not include it and do not prepare for it.
 - **Refactor first.** When weak code that the task relies on needs a fix that alone exceeds the size target, that fix becomes its own earlier slice. See [implementing.md](implementing.md).
 
 ## Branches
@@ -26,8 +26,8 @@ Split the work into slices before you write a plan. One slice is one branch and 
 
 Write the list at the top of the plan file (see [planning.md](planning.md)):
 
-| #   | Slice   | Delivers                               | Branch     | Status                                                      |
-| --- | ------- | -------------------------------------- | ---------- | ----------------------------------------------------------- |
-| 1   | <title> | <what can be verified when it is done> | `<branch>` | `todo` / `in progress` / `waiting for PO` / `PR open <url>` |
+| #   | Slice   | Delivers                               | Branch     | Status                                                               |
+| --- | ------- | -------------------------------------- | ---------- | -------------------------------------------------------------------- |
+| 1   | <title> | <what can be verified when it is done> | `<branch>` | `todo` / `🟡 in progress` / `🟡 waiting for PO` / `🟢 PR open <url>` |
 
 With one slice, continue to planning. With two or more, show the list and ask one question through the Human Decision Gate: does this split work?

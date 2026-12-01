@@ -54,36 +54,45 @@ each comment that goes in the review body.
 
 ## Publish
 
-Only after a yes to the second question. Always send the review with
-event=COMMENT: one review per PR with all its picked comments.
+Only after a yes to the second question. Every comment goes out as its own
+review with event=COMMENT, with a pause of 20 to 60 seconds between two posts,
+so the comments do not all appear at the same moment.
 
-1. Check that the PR head is still the `headRefOid` you reviewed
-   (`gh pr view <number> --repo <owner/repo> --json headRefOid`). If it moved,
-   do not post to that PR: review it again and show its list again, with the
-   same numbering rules. Post the other PRs.
-2. Write the review to a JSON file and send it:
+1. Write the plan to a JSON file, PRs in list order, comments in number order.
+   A comment outside the diff gets `"outside_diff": true` and goes in that
+   review's body as `<path>:<line> - <text>`.
 
    ```json
    {
-     "commit_id": "<headRefOid>",
-     "event": "COMMENT",
-     "body": "<comments outside the diff, one per line, or empty>",
-     "comments": [
-       { "path": "<path>", "line": <line>, "side": "RIGHT", "body": "<text>" },
-       { "path": "<path>", "line": <old line>, "side": "LEFT", "body": "<text>" }
+     "reviews": [
+       {
+         "repository": "<owner/repo>",
+         "number": <number>,
+         "commit_id": "<headRefOid>",
+         "comments": [
+           { "path": "<path>", "line": <line>, "side": "RIGHT", "body": "<text>" },
+           { "path": "<path>", "line": <old line>, "side": "LEFT", "body": "<text>" },
+           { "path": "<path>", "line": <line>, "outside_diff": true, "body": "<text>" }
+         ]
+       }
      ]
    }
    ```
 
+2. Run the script. It takes about half a minute per comment, so run it in the
+   background when the harness allows it, and wait for it to finish:
+
    ```text
-   gh api -X POST repos/<owner>/<repo>/pulls/<number>/reviews --input <file>
+   python3 <skill-directory>/scripts/post_review_comments.py --input <plan-file>
    ```
 
-3. A rejected review (for example HTTP 422, a line GitHub does not accept)
-   posts nothing for that PR. Report the error with the PR number and stop
-   for that PR. Do not retry with changed lines without showing the texts
+   For each PR it first checks that the head is still `commit_id`. If the head
+   moved, it posts nothing to that PR: review the PR again and show its list
+   again. A rejected comment (for example HTTP 422) stops that PR; the other
+   PRs still post. Do not retry with changed lines without showing the texts
    again.
-4. After posting, show one line per PR, for example
+
+3. After the script ends, show one line per PR from its output, for example
    `#270: 2 comments posted - <review url>`, plus every error.
 
 ## Approve

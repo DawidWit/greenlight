@@ -52,7 +52,7 @@ Send it as chat text, never in a code block. Markdown source:
 
 Then continue without the answer:
 
-1. Move the part that depends on the answer into its own slice with status `waiting for PO` (see [slicing.md](slicing.md)).
+1. Move the part that depends on the answer into its own slice with status `🟡 waiting for PO` (see [slicing.md](slicing.md)).
 2. Record the questions in the plan file under "Waiting for PO".
 3. Build the rest. Do not build the waiting part on a guess and do not prepare code for possible answers.
 

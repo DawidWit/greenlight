@@ -7,11 +7,11 @@ description: Use when reviewing other people's pull requests that wait for your 
 
 ## Overview
 
-Collect the pull requests that wait for the user's review in the configured
-repositories. Review each one on three axes: bugs, repository rules and the
-ticket. Show a readable, numbered list of errors, each with a short reason.
-Post only the comments the user picks and confirms, as one review per pull
-request with event=COMMENT. Approve only on the user's exact word
+Collect the pull requests opened in the last 30 days that wait for the user's
+review in the configured repositories. Review each one on three axes: bugs,
+repository rules and the ticket. Show a readable, numbered list of errors,
+each with a short reason. Post only the comments the user picks and confirms,
+one at a time as reviews with event=COMMENT, 20 to 60 seconds apart. Approve only on the user's exact word
 ([references/commenting.md](references/commenting.md)); never Request changes.
 Pull requests from bots are skipped.
 
@@ -56,7 +56,7 @@ ask again.
 4. **Show the comments** - [references/commenting.md](references/commenting.md):
    the exact texts of the picked errors, then the second question.
 5. **Publish** - [references/commenting.md](references/commenting.md): one
-   review per PR with event=COMMENT, after the yes only.
+   COMMENT review per comment with pauses, after the yes only.
 
 Except for missing configuration, ask nothing before step 3.
 
@@ -99,20 +99,20 @@ whether an error belongs on the list (decide it with the evidence rule).
 
 ## Quick Reference
 
-| Situation                                      | Action                                            |
-| ---------------------------------------------- | ------------------------------------------------- |
-| No repository configuration                    | `suggest-config`, then one question for the paths |
-| Error with evidence                            | On the list: 🔴 bug, 🟡 rule or ticket            |
-| Formatting, taste, or what tools catch         | Not on the list                                   |
-| Error already in an open thread                | Not on the list                                   |
-| Last review not an ancestor, or base merged in | Full review, said in the PR header                |
-| Part of a ticket split into several PRs        | Missing parts are not errors                      |
-| User picks numbers                             | Show the exact comment texts, ask again           |
-| User says yes to the texts                     | One review per PR, event=COMMENT                  |
-| Comment on a line outside the diff             | In the review body as `path:line`                 |
-| User says "approve #<number>"                  | Head check, then `gh pr review --approve`         |
-| User asks to approve without a PR number       | One question that names the PR                    |
-| User asks to request changes                   | One line: the user clicks it                      |
+| Situation                                      | Action                                                                            |
+| ---------------------------------------------- | --------------------------------------------------------------------------------- |
+| No repository configuration                    | `suggest-config`, then one question for the paths                                 |
+| Error with evidence                            | On the list: 🔴 bug, 🟡 rule or ticket                                            |
+| Formatting, taste, or what tools catch         | Not on the list                                                                   |
+| Error already in an open thread                | Not on the list                                                                   |
+| Last review not an ancestor, or base merged in | Full review, said in the PR header                                                |
+| Part of a ticket split into several PRs        | Missing parts are not errors                                                      |
+| User picks numbers                             | Show the exact comment texts, ask again                                           |
+| User says yes to the texts                     | `post_review_comments.py`: one COMMENT review per comment, 20 to 60 seconds apart |
+| Comment on a line outside the diff             | In the review body as `path:line`                                                 |
+| User says "approve #<number>"                  | Head check, then `gh pr review --approve`                                         |
+| User asks to approve without a PR number       | One question that names the PR                                                    |
+| User asks to request changes                   | One line: the user clicks it                                                      |
 
 ## Red Flags - STOP
 

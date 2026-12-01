@@ -69,8 +69,9 @@ read the plan file and continue from where it stops.
    test first, best implementation, fix weak code the task relies on.
 6. **Verify** - [references/publishing.md](references/publishing.md): tests,
    type check and lint, with their output.
-7. **Review** - [references/reviewing.md](references/reviewing.md): Standards
-   and Scope.
+7. **Review** - [references/reviewing.md](references/reviewing.md): your own
+   code on Bugs, Standards and Scope, by a reviewer that did not write it.
+   Show the findings and change nothing until the user picks what to fix.
 8. **Publish** - [references/publishing.md](references/publishing.md): summary,
    explicit yes, commit, push, PR.
 
@@ -95,7 +96,8 @@ question does not block.
 
 Use the gate for: how to build something, a rule that collides with the
 requirement, a bug in code whose behavior you must keep, a split into two or
-more slices, publishing, and starting the next slice.
+more slices, which review findings to fix, publishing, and starting the next
+slice.
 
 Do not use it for: a plan that breaks a rule (correct it), routine
 implementation choices (decide them), and questions about behavior (write the
@@ -114,6 +116,7 @@ message for the PO).
 | "I'll change only what the new feature needs."            | Weak code the new code relies on is part of the task. Pin its behavior with a test, then fix it.          |
 | "Fixing that helper is scope creep."                      | Code the task relies on is in scope. Code it does not rely on goes to Later.                              |
 | "The plan breaks a rule, I'll ask whether to fix it."     | Correct the plan. Ask only when the rule collides with the requirement.                                   |
+| "The review finding is obvious, I'll just fix it."        | Show the findings first. The ticket and the PR can differ on purpose; the user picks what to fix.         |
 
 ## Quick Reference
 
@@ -146,6 +149,7 @@ message for the PO).
 - Touching the user's uncommitted changes that are not part of the task
 - The plan file staged or committed
 - "Verification passed" without command output
+- Code changed after the review before the user picked the findings
 - Merging, approving or closing PRs, or changing the ticket status
 
 **Any red flag: stop and go back to the stage it belongs to.**

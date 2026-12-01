@@ -21,16 +21,26 @@ Markdown source, sent as chat text: never wrap it in a code block.
 - **Changes:**
   - `<path>` +<added>/-<removed> (one line per file)
 - **Verification:**
-  - `<command>` -> <result> (one line per check)
-- **Review:** Standards <result>, Scope <result>
+  - <dot> `<command>` -> <result> (one line per check)
+- <dot> **Review:** Bugs <result>, Standards <result>, Scope <result>
 - **Rules:** <rules that changed the plan or code, or "no rules found">
 - **Commit and PR title:** `<title>`
 - **PR body:** <first lines>
-- **Later:** <items, or "none">
-- **Waiting for PO:** <questions, or "none">
+- <dot> **Later:** <items, or "none">
+- <dot> **Waiting for PO:** <questions, or "none">
 
 **QUESTION:** Publish?
 ```
+
+A status line starts with a colored dot, with the same meaning as in the other
+greenlight skills. Lines without a status (branch, changes, rules, title, body)
+get no dot.
+
+- 🟢 passed, nothing left, or "none"
+- 🟡 needs your look or waits: review findings you fixed, items on Later, open
+  PO questions
+- 🔴 failed or missing: a failing check, a check with no command in the
+  repository
 
 ## Titles and body
 
@@ -55,7 +65,7 @@ If the diff changes after the yes, ask again. Show what changed since the summar
 
 ## After the PR
 
-1. Set the slice status in the plan file to `PR open <url>`.
+1. Set the slice status in the plan file to `🟢 PR open <url>`.
 2. Give the user the PR link.
 3. If slices remain, ask: `QUESTION: Start slice <n>: <title>?`
 

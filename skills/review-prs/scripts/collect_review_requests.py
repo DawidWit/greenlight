@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -21,7 +22,10 @@ CONFIG_DIRECTORY = "review-prs"
 SIBLING_CONFIG_DIRECTORY = "apply-pr-reviews"
 CONFIG_FILENAME = "repositories.json"
 REQUEST_SEARCH = "review-requested:@me -is:draft"
-REQUEST_FIELDS = "number,title,url,author,headRefName,baseRefName,isDraft"
+REQUEST_FIELDS = (
+    "number,title,url,author,headRefName,baseRefName,isDraft,createdAt"
+)
+MAX_AGE_DAYS = 30
 OPEN_PR_FIELDS = "number,title,headRefName"
 PR_DETAIL_FIELDS = (
     "number,title,body,url,author,headRefName,headRefOid,baseRefName,"
@@ -308,12 +312,24 @@ def is_bot_author(pull_request):
     )
 
 
-def list_review_requests(repository, *, runner=run_command):
-    """List open, non-draft PRs from people that request the user's review."""
+def _created_at(pull_request):
+    return datetime.fromisoformat(
+        pull_request["createdAt"].replace("Z", "+00:00")
+    )
+
+
+def list_review_requests(repository, *, runner=run_command, now=None):
+    """List open, non-draft PRs from people, opened in the last 30 days,
+    that request the user's review."""
+    oldest = (now or datetime.now(timezone.utc)) - timedelta(days=MAX_AGE_DAYS)
     requests = _gh_pr_list(
         repository, ["--search", REQUEST_SEARCH], REQUEST_FIELDS, runner=runner
     )
-    return [request for request in requests if not is_bot_author(request)]
+    return [
+        request
+        for request in requests
+        if not is_bot_author(request) and _created_at(request) >= oldest
+    ]
 
 
 def list_open_pr_titles(repository, *, runner=run_command):
@@ -660,9 +676,9 @@ def _collect_requests(entry, requests, *, viewer, runner):
     }
 
 
-def collect_repository(entry, *, viewer, runner=run_command):
+def collect_repository(entry, *, viewer, runner=run_command, now=None):
     """Collect every PR that waits for the viewer's review in one repository."""
-    requests = list_review_requests(entry["repository"], runner=runner)
+    requests = list_review_requests(entry["repository"], runner=runner, now=now)
     return _collect_requests(entry, requests, viewer=viewer, runner=runner)
 
 
@@ -688,7 +704,7 @@ def _named_by_repository(config, named):
     return [(entries[repository], numbers) for repository, numbers in grouped.items()]
 
 
-def collect_from_config(path, *, runner=run_command, named=None):
+def collect_from_config(path, *, runner=run_command, named=None, now=None):
     """Collect review requests, or the named PRs, for configured repositories."""
     config = load_config(path)
     viewer = fetch_viewer_login(runner=runner)
@@ -702,7 +718,7 @@ def collect_from_config(path, *, runner=run_command, named=None):
     else:
         jobs = [
             (entry, lambda entry=entry: collect_repository(
-                entry, viewer=viewer, runner=runner
+                entry, viewer=viewer, runner=runner, now=now
             ))
             for entry in config["repositories"]
         ]
