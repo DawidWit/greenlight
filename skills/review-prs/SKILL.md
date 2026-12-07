@@ -96,6 +96,8 @@ whether an error belongs on the list (decide it with the evidence rule).
 | "Another reviewer wrote it, I'll add my voice." | An error already in an open thread is not on the list.                                    |
 | "The diff since my last review is enough."      | After a rebase or force push it shows base changes. Do a full review.                     |
 | "The ticket wants more than this PR does."      | Check `related_prs` and the PR description: this PR may be one part of the ticket.        |
+| "The ticket says X and the PR does Y."          | Find out why the PR does Y first: base code, history, legacy app.                         |
+| "I'll ask it as a question, no harm done."      | A question under the user's name still costs the author time. Resolve it or drop it.      |
 
 ## Quick Reference
 

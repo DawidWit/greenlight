@@ -160,6 +160,18 @@ class SkillContractTests(unittest.TestCase):
             )
         )
 
+    def test_errors_are_checked_against_counter_evidence(self):
+        self.assert_phrases(
+            (
+                "## Check the evidence against the PR",
+                "try to prove that the PR is correct",
+                "A reason that uses a value you do not understand is not evidence.",
+                "you cannot disprove it, the error is not on the list",
+                "A doubt is not an error.",
+                "Find out why the PR does Y first",
+            )
+        )
+
     def test_is_concise(self):
         self.assertLessEqual(len(self.raw_skill.splitlines()), MAX_SKILL_LINES)
         self.assertNotIn("TODO", self.raw_skill)
