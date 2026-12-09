@@ -49,11 +49,18 @@ still covers them.
    gh pr comment <number> --repo <owner/repo> --body '<item-url> Not applied: <reason>'
    ```
 
+4. PR body line from the report: read the current body with
+   `gh pr view <number> --repo <owner/repo> --json body --jq .body`. If it no
+   longer contains the old sentence, do not edit it and report 🔴 for that
+   line. Otherwise replace only the old sentences from the report, save the
+   body to a file and run
+   `gh pr edit <number> --repo <owner/repo> --body-file <file>`.
+
 ## Never
 
 Never resolve threads, approve, merge or close pull requests, request reviews,
-edit a title or description, or re-run CI. The only base change is the one for
-a merged parent.
+edit a title, or re-run CI. The only base change is the one for a merged
+parent. The only description change is a sentence from the report.
 
 ## After the push
 

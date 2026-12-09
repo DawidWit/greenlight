@@ -6,6 +6,7 @@
 2. Run the tests, the type check and the lint for the slice.
 3. Read the output of each command. Keep the last lines for the summary.
 4. If the repository has no command for one of these checks, say which check is missing. Never report a check as passed without its output.
+5. If the ticket or the user links a design for the UI of the slice, read the design node with the design tool (for Figma, the node's design context, not a screenshot). Compare the UI of the slice with it and check the UI in the running app. Each difference is a Scope finding (see [reviewing.md](reviewing.md)). Without a linked design, skip this step and write `no design` in the summary.
 
 A failure caused by your change: fix it and verify again. A failure that existed before your change: report it in the summary by name.
 
@@ -22,6 +23,8 @@ Markdown source, sent as chat text: never wrap it in a code block.
   - `<path>` +<added>/-<removed> (one line per file)
 - **Verification:**
   - <dot> `<command>` -> <result> (one line per check)
+- <dot> **Break check:** <behaviors broken on purpose, each caught by a test; `not testable: <why>` items, or "none">
+- <dot> **Design:** <design node compared, differences left> or `no design`
 - <dot> **Review:** Bugs <result>, Standards <result>, Scope <result>
 - **Rules:** <rules that changed the plan or code, or "no rules found">
 - **Commit and PR title:** `<title>`

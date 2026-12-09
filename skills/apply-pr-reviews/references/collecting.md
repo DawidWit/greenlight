@@ -45,10 +45,12 @@ other repositories.
 
 ## Repository rules
 
-Read the rules once per repository: `CLAUDE.md`, `AGENTS.md`,
-`.claude/rules/`, `.cursor/rules/`, `.github/copilot-instructions.md`,
-`CONTRIBUTING.md`, and the files they point to. Use them for every fix, every
-skipped comment and every verification command.
+Read the rules once per repository: `.rulesync/rules/*.md` when `.rulesync/`
+exists (the source the other rule files are generated from), `CLAUDE.md`,
+`AGENTS.md`, `.claude/rules/`, `.cursor/rules/`,
+`.github/copilot-instructions.md`, `CONTRIBUTING.md`, and the files they point
+to. Use them for every fix, every skipped comment and every verification
+command.
 
 ## Workspace
 

@@ -172,6 +172,9 @@ class SkillContractTests(unittest.TestCase):
             )
         )
 
+    def test_repository_rules_include_rulesync(self):
+        self.assert_phrases(("`.rulesync/rules/*.md` when `.rulesync/` exists",))
+
     def test_is_concise(self):
         self.assertLessEqual(len(self.raw_skill.splitlines()), MAX_SKILL_LINES)
         self.assertNotIn("TODO", self.raw_skill)

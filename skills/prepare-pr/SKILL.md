@@ -66,9 +66,10 @@ read the plan file and continue from where it stops.
 4. **Check the rules** - [references/rules-check.md](references/rules-check.md):
    correct the plan, or the diff, until it obeys every repository rule.
 5. **Implement** - [references/implementing.md](references/implementing.md):
-   test first, best implementation, fix weak code the task relies on.
+   test first, break the code on purpose to prove the tests, reuse the
+   patterns next to your code, fix weak code the task relies on.
 6. **Verify** - [references/publishing.md](references/publishing.md): tests,
-   type check and lint, with their output.
+   type check and lint, with their output; the UI against a linked design.
 7. **Review** - [references/reviewing.md](references/reviewing.md): your own
    code on Bugs, Standards and Scope, by a reviewer that did not write it.
    Show the findings and change nothing until the user picks what to fix.
@@ -117,6 +118,8 @@ message for the PO).
 | "Fixing that helper is scope creep."                      | Code the task relies on is in scope. Code it does not rely on goes to Later.                              |
 | "The plan breaks a rule, I'll ask whether to fix it."     | Correct the plan. Ask only when the rule collides with the requirement.                                   |
 | "The review finding is obvious, I'll just fix it."        | Show the findings first. The ticket and the PR can differ on purpose; the user picks what to fix.         |
+| "The reviewer found an unhandled case, I'll add it."      | Behavior the ticket does not state goes to the PO or Later. A review fix repairs a bug.                   |
+| "The test passes, so it covers the behavior."             | Break the code on purpose. If no test fails, the test does not cover it.                                  |
 
 ## Quick Reference
 
@@ -131,6 +134,8 @@ message for the PO).
 | Rule collides with the requirement           | `QUESTION` to the user                                           |
 | Weak code the task relies on                 | Pinning test, then fix                                           |
 | Weak code the task does not rely on          | One line in Later                                                |
+| Review finding asks for new behavior         | `MESSAGE FOR THE PO` or Later, not a fix                         |
+| Ticket links a design                        | Compare the slice UI with the node; otherwise `no design`        |
 | Unrelated uncommitted changes, from a ticket | Work in a `git worktree`                                         |
 | No command for a check                       | Say which check is missing                                       |
 | Verification and review done                 | `READY TO PUBLISH` summary, then stop                            |
@@ -150,6 +155,8 @@ message for the PO).
 - The plan file staged or committed
 - "Verification passed" without command output
 - Code changed after the review before the user picked the findings
+- A review fix that adds behavior the ticket does not state
+- A difference from the linked design left as a note in the PR body
 - Merging, approving or closing PRs, or changing the ticket status
 
 **Any red flag: stop and go back to the stage it belongs to.**

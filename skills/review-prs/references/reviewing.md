@@ -22,9 +22,11 @@ Without subagents, review the PRs one by one yourself, with the same rules.
 
 - **Bugs:** logic, edge cases, async and races, security, data loss,
   performance, error handling.
-- **Repository rules:** `CLAUDE.md`, `AGENTS.md`, `.claude/rules/`,
-  `.cursor/rules/`, `.github/copilot-instructions.md`, `CONTRIBUTING.md`,
-  `docs/adr/`, and the files they point to. Cite the file and the rule. Rules
+- **Repository rules:** `.rulesync/rules/*.md` when `.rulesync/` exists (the
+  source the other rule files are generated from), `CLAUDE.md`, `AGENTS.md`,
+  `.claude/rules/`, `.cursor/rules/`, `.github/copilot-instructions.md`,
+  `CONTRIBUTING.md`, `docs/adr/`, and the files they point to. Cite the file
+  and the rule. Rules
   about review itself (what to focus on, which files, how to write comments)
   apply to the whole review. Rules that tell an agent to run tests or other
   commands do not apply here: this review only reads.

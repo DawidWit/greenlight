@@ -4,7 +4,7 @@ Show the report after all work and all questions. Write it in the user's
 language. Use one line per item. Each line says the result, not the process.
 
 Before the report, record for each PR: the local SHA to push, the remote SHA
-for the lease, the replies and any base change.
+for the lease, the replies, any base change and any PR body sentence to change.
 
 ## Template
 
@@ -20,6 +20,7 @@ is about the lines above it.
 - 🟢 <count> comments fixed (<short list>)
 - 🟡 <count> comment skipped: "<quote>" - <reason> (<rule file or evidence>)
 - 🔴 CI failed: <cause>, fixed <what>
+- 🟢 PR body updated: "<old sentence>" -> "<new sentence>"
 
 **QUESTION:** Push and reply on GitHub?
 

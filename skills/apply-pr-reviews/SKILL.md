@@ -36,7 +36,8 @@ NO PUSH AND NO GITHUB WRITE WITHOUT A YES TO THE CURRENT REPORT
 
 The yes is the user's answer to the push question under the current report
 ([references/reporting.md](references/reporting.md)). Before it: no
-`git push`, no reply in a thread, no PR comment, no base change. Local commits
+`git push`, no reply in a thread, no PR comment, no base change, no
+description change. Local commits
 in a detached worktree are allowed, because a stack can only be rebased on
 committed work. An instruction given before the report existed is not a yes.
 If anything changed after the report, show a new report and ask again.
@@ -120,13 +121,14 @@ comes back on the next run.
 | Conflict with the base (local `merge-tree` check) | Rebase, never merge                                            |
 | Head branch is shared (`stack.shared_head`)       | 🟡, never rebase or push it                                    |
 | Parent in the stack merged                        | `rebase --onto`, base change after the yes                     |
+| A fix makes a sentence of the PR body false       | Correct that sentence, 🟢 line, body edit after the yes        |
 | User excludes a PR                                | Exclude every PR above it in the stack too                     |
 | Push rejected                                     | 🔴 for it and every PR above it; do not retry; push the rest   |
 | Anything changed after the report                 | New report, ask again                                          |
 
 ## Red Flags - STOP
 
-- `git push`, a reply, a PR comment or a base change before a yes to the current report
+- `git push`, a reply, a PR comment, a base change or a description change before a yes to the current report
 - A question before all PRs are processed
 - `git merge` of the base branch into a PR branch
 - `--force` or `--force-with-lease` without the remote SHA from the report

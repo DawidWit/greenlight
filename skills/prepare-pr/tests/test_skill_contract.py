@@ -194,6 +194,71 @@ class SkillContractTests(unittest.TestCase):
         self.assertIn("🟢 PR open", slicing)
         self.assertIn("🟡 waiting for PO", slicing)
 
+    def test_review_fixes_bugs_only_and_reuses_existing_patterns(self):
+        reviewing = normalize(reference_path("reviewing").read_text(encoding="utf-8"))
+        implementing = normalize(
+            reference_path("implementing").read_text(encoding="utf-8")
+        )
+        for phrase in (
+            "is not a fix: write it for the PO or add it to Later.",
+            "the least code that makes its failing test pass",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, reviewing)
+        self.assertIn(
+            "find how the code next to yours does the same thing, and reuse it",
+            implementing,
+        )
+        self.assertIn("A review fix that adds behavior", self.skill)
+
+    def test_tests_fail_when_the_code_breaks(self):
+        implementing = normalize(
+            reference_path("implementing").read_text(encoding="utf-8")
+        )
+        publishing = normalize(reference_path("publishing").read_text(encoding="utf-8"))
+        for phrase in (
+            "Break the code on purpose",
+            "values that only the correct code produces",
+            "not testable: <why>",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, implementing)
+        self.assertIn("**Break check:**", publishing)
+
+    def test_ui_is_compared_with_a_linked_design(self):
+        publishing = normalize(reference_path("publishing").read_text(encoding="utf-8"))
+        reviewing = normalize(reference_path("reviewing").read_text(encoding="utf-8"))
+        for phrase in (
+            "If the ticket or the user links a design",
+            "write `no design` in the summary",
+            "**Design:**",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, publishing)
+        for phrase in (
+            "differences from the linked design",
+            "Never only a note in the PR body.",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, reviewing)
+
+    def test_rules_check_reads_rulesync(self):
+        rules_check = normalize(reference_path("rules-check").read_text(encoding="utf-8"))
+        self.assertIn("`.rulesync/rules/*.md` when `.rulesync/` exists", rules_check)
+
+    def test_bugs_reviewer_runs_the_checklist(self):
+        reviewing = normalize(reference_path("reviewing").read_text(encoding="utf-8"))
+        for phrase in (
+            "answer each check with evidence",
+            "who imports each shared file the diff changes",
+            "the same query key or cache entry",
+            "exactly the limit, the limit plus one",
+            "when the slice adds interactive UI: what a screen reader announces",
+            "Give the Bugs reviewer the checks above.",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, reviewing)
+
     def test_review_focus_rules(self):
         for phrase in (
             "git worktree",

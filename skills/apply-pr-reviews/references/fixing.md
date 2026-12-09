@@ -41,6 +41,13 @@ Actions run (a status with a `targetUrl`) has no log here: report
 - A fix that breaks verification and that you cannot repair: revert it and
   report 🔴 with the failing check.
 
+## PR body
+
+After the fixes, read the PR body (`details.body` in the collected JSON).
+When a fix makes a sentence in it false, write the corrected sentence and add
+the report line `🟢 PR body updated: "<old>" -> "<new>"`. Change only those
+sentences. The body is edited after the yes ([publishing.md](publishing.md)).
+
 ## Commits
 
 - Commit only in the detached worktree. Nothing leaves the machine before the

@@ -121,9 +121,23 @@ class SkillContractTests(unittest.TestCase):
         self.assert_phrases(
             (
                 "Never resolve threads, approve, merge or close pull requests, "
-                "request reviews, edit a title or description, or re-run CI.",
+                "request reviews, edit a title, or re-run CI.",
             )
         )
+
+    def test_repository_rules_include_rulesync(self):
+        self.assert_phrases(("`.rulesync/rules/*.md` when `.rulesync/` exists",))
+
+    def test_pr_body_sentences_follow_the_fixes(self):
+        self.assert_phrases(
+            (
+                "When a fix makes a sentence in it false",
+                "🟢 PR body updated",
+                "--body-file",
+                "no longer contains the old sentence",
+            )
+        )
+        self.assertIn("a description change", self.skill)
 
     def test_messages_are_chat_text_not_code_blocks(self):
         self.assertIn(

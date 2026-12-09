@@ -6,6 +6,7 @@ Check the plan against the rules of the target repository before you write code.
 
 Read every file that tells how code in this repository must be written:
 
+- `.rulesync/rules/*.md` when `.rulesync/` exists: the source the other rule files are generated from
 - `CLAUDE.md` and `AGENTS.md` at the root and in the directories the change touches
 - `.claude/rules/*.md`, `.cursor/rules/`, `.github/copilot-instructions.md`
 - `CONTRIBUTING.md`, `docs/adr/`, style or standards documents
