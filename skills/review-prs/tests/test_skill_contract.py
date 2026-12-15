@@ -160,6 +160,19 @@ class SkillContractTests(unittest.TestCase):
             )
         )
 
+    def test_one_comment_review_per_pr(self):
+        self.assert_phrases(
+            (
+                "All comments of one PR go out together as one review with event=COMMENT",
+                "Never split the comments of one PR into several reviews.",
+                "one COMMENT review per PR",
+            )
+        )
+
+    def test_no_review_per_comment(self):
+        for phrase in ("one COMMENT review per comment", "one at a time as reviews"):
+            self.assertNotIn(phrase, self.all_text)
+
     def test_errors_are_checked_against_counter_evidence(self):
         self.assert_phrases(
             (

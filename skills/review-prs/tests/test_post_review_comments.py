@@ -68,23 +68,40 @@ class PostTests(unittest.TestCase):
         )
         return result, clock
 
-    def test_posts_each_comment_as_its_own_comment_review(self):
+    def test_posts_all_comments_of_a_pr_as_one_comment_review(self):
         gh = FakeGh({"7": "h1"})
 
         result, _ = self.run_plan(plan(review(7, [INLINE, DELETED])), gh)
 
         sent = payloads(gh)
-        self.assertEqual(len(sent), 2)
-        for payload in sent:
-            self.assertEqual(payload["event"], "COMMENT")
-            self.assertEqual(payload["commit_id"], "h1")
-            self.assertEqual(len(payload["comments"]), 1)
-        self.assertEqual(sent[1]["comments"][0]["side"], "LEFT")
-        self.assertEqual(len(result[0]["posted"]), 2)
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(sent[0]["event"], "COMMENT")
+        self.assertEqual(sent[0]["commit_id"], "h1")
+        self.assertEqual(sent[0]["body"], "")
+        self.assertEqual(
+            [comment["body"] for comment in sent[0]["comments"]], ["Fix a.", "Fix b."]
+        )
+        self.assertEqual(sent[0]["comments"][1]["side"], "LEFT")
+        self.assertEqual(result[0]["posted"], ["https://example.test/review/1"])
         post_command = gh.calls[1][0]
         self.assertIn("repos/acme/shop/pulls/7/reviews", post_command)
 
-    def test_comment_outside_the_diff_goes_in_the_review_body(self):
+    def test_comments_outside_the_diff_go_in_the_review_body(self):
+        second_outside = {**OUTSIDE, "line": 70, "body": "Fix d."}
+        gh = FakeGh({"7": "h1"})
+
+        self.run_plan(plan(review(7, [INLINE, OUTSIDE, second_outside])), gh)
+
+        payload = payloads(gh)[0]
+        self.assertEqual(
+            payload["body"], "src/c.ts:55 - Fix c.\n\nsrc/c.ts:70 - Fix d."
+        )
+        self.assertEqual(
+            [comment["body"] for comment in payload["comments"]], ["Fix a."]
+        )
+        self.assertNotIn("outside_diff", payload["comments"][0])
+
+    def test_review_with_only_outside_comments_has_no_inline_list(self):
         gh = FakeGh({"7": "h1"})
 
         self.run_plan(plan(review(7, [OUTSIDE])), gh)
@@ -102,15 +119,28 @@ class PostTests(unittest.TestCase):
         comment = payloads(gh)[0]["comments"][0]
         self.assertEqual((comment["start_line"], comment["line"]), (8, 10))
 
-    def test_pause_between_every_two_posts_and_not_before_the_first(self):
-        gh = FakeGh({"7": "h1", "8": "h2"})
+    def test_pause_only_between_prs_and_not_before_the_first(self):
+        gh = FakeGh({"7": "h1", "8": "h2", "9": "h3"})
 
         _, clock = self.run_plan(
-            plan(review(7, [INLINE, DELETED]), review(8, [OUTSIDE], head="h2")),
+            plan(
+                review(7, [INLINE, DELETED]),
+                review(8, [OUTSIDE], head="h2"),
+                review(9, [INLINE, OUTSIDE], head="h3"),
+            ),
             gh,
         )
 
         self.assertEqual(clock.pauses, [30, 30])
+
+    def test_no_pause_after_a_pr_that_posted_nothing(self):
+        gh = FakeGh({"7": "other", "8": "h2"})
+
+        _, clock = self.run_plan(
+            plan(review(7, [INLINE]), review(8, [INLINE], head="h2")), gh
+        )
+
+        self.assertEqual(clock.pauses, [])
 
     def test_moved_head_skips_that_pr(self):
         gh = FakeGh({"7": "other", "8": "h2"})

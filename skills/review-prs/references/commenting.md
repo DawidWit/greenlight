@@ -54,9 +54,11 @@ each comment that goes in the review body.
 
 ## Publish
 
-Only after a yes to the second question. Every comment goes out as its own
-review with event=COMMENT, with a pause of 20 to 60 seconds between two posts,
-so the comments do not all appear at the same moment.
+Only after a yes to the second question. All comments of one PR go out
+together as one review with event=COMMENT, so its author gets one
+notification. Never split the comments of one PR into several reviews. When
+several PRs get comments, the script pauses 20 to 60 seconds between two PRs,
+so the reviews do not all appear at the same moment.
 
 1. Write the plan to a JSON file, PRs in list order, comments in number order.
    A comment outside the diff gets `"outside_diff": true` and goes in that
@@ -79,8 +81,9 @@ so the comments do not all appear at the same moment.
    }
    ```
 
-2. Run the script. It takes about half a minute per comment, so run it in the
-   background when the harness allows it, and wait for it to finish:
+2. Run the script. It takes about half a minute per PR after the first, so
+   run it in the background when the harness allows it, and wait for it to
+   finish:
 
    ```text
    python3 <skill-directory>/scripts/post_review_comments.py --input <plan-file>
@@ -88,9 +91,9 @@ so the comments do not all appear at the same moment.
 
    For each PR it first checks that the head is still `commit_id`. If the head
    moved, it posts nothing to that PR: review the PR again and show its list
-   again. A rejected comment (for example HTTP 422) stops that PR; the other
-   PRs still post. Do not retry with changed lines without showing the texts
-   again.
+   again. A rejected review (for example HTTP 422) posts nothing to that PR;
+   the other PRs still post. Do not retry with changed lines without showing
+   the texts again.
 
 3. After the script ends, show one line per PR from its output, for example
    `#270: 2 comments posted - <review url>`, plus every error.
