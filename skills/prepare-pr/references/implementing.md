@@ -18,7 +18,7 @@ If the repository has no test command, ask through the Human Decision Gate wheth
 2. Run it. It must fail for the reason the plan gives. If it passes, the test is wrong: fix the test.
 3. Write the code.
 4. Run the test. It must pass. Run the rest of the suite for the files you touched.
-5. Break the code on purpose for each behavior the PR body will promise: remove the condition, drop the handler, return a fixed value. At least one test must fail. If none fails, change the test data or the assertion: choose values that only the correct code produces (two ids instead of one, `true` instead of the default `false`). Then restore the code. If no test can observe the behavior, write `not testable: <why>` for it in the publish summary.
+5. Break the code on purpose, one break at a time. Make one break for each behavior the PR body will promise, and one for each condition, guard, early return, reset and cleanup that the task added or changed: remove it, invert it, drop the handler, return a fixed value. For each break, at least one test must fail. If none fails, add a test, or change the test data or the assertion: choose values that only the correct code produces (two ids instead of one, `true` instead of the default `false`). Then restore the code. If no test can observe a break, write `not testable: <why>` for it in the publish summary.
 
 Do not commit. Changes stay uncommitted until the explicit yes.
 
@@ -26,7 +26,9 @@ Do not commit. Changes stay uncommitted until the explicit yes.
 
 Write the best implementation you can, not the first one that passes. When you see a better design than the plan has, use it and update the plan.
 
-Before you add a helper, a type, a query or request option, a test utility or a mock, find how the code next to yours does the same thing, and reuse it. A new pattern needs a reason in the PR body.
+Before you add a helper, a type, a constant, a test utility or a mock, search the repository for one that already does the same job, and import it. Do not write a second one, also when the code next to yours has its own copy. If you find none, do it the way the code next to yours does it. A new pattern needs a reason in the PR body.
+
+An option that changes a default (a query or request option, a flag, a timeout, a retry count) needs a reason of its own. That the code next to yours sets it is not a reason. Set the option only when the ticket, a repository rule, a comment, a test or the commit that added it gives the reason, and the reason is true for your code too. If you find no reason, keep the default. Then add one line to the "Later" list in the plan file: the file and the option that has no reason.
 
 ## Weak code the task relies on
 

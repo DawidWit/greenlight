@@ -23,7 +23,7 @@ Markdown source, sent as chat text: never wrap it in a code block.
   - `<path>` +<added>/-<removed> (one line per file)
 - **Verification:**
   - <dot> `<command>` -> <result> (one line per check)
-- <dot> **Break check:** <behaviors broken on purpose, each caught by a test; `not testable: <why>` items, or "none">
+- <dot> **Break check:** <behaviors and conditions broken on purpose, each caught by a test; `not testable: <why>` items, or "none">
 - <dot> **Design:** <design node compared, differences left> or `no design`
 - <dot> **Review:** Bugs <result>, Standards <result>, Scope <result>
 - **Rules:** <rules that changed the plan or code, or "no rules found">

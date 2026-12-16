@@ -66,8 +66,9 @@ read the plan file and continue from where it stops.
 4. **Check the rules** - [references/rules-check.md](references/rules-check.md):
    correct the plan, or the diff, until it obeys every repository rule.
 5. **Implement** - [references/implementing.md](references/implementing.md):
-   test first, break the code on purpose to prove the tests, reuse the
-   patterns next to your code, fix weak code the task relies on.
+   test first, break each promised behavior and each new condition to prove
+   the tests, import what the repository already has, copy no option without
+   its reason, fix weak code the task relies on.
 6. **Verify** - [references/publishing.md](references/publishing.md): tests,
    type check and lint, with their output; the UI against a linked design.
 7. **Review** - [references/reviewing.md](references/reviewing.md): your own
@@ -120,6 +121,8 @@ message for the PO).
 | "The review finding is obvious, I'll just fix it."        | Show the findings first. The ticket and the PR can differ on purpose; the user picks what to fix.         |
 | "The reviewer found an unhandled case, I'll add it."      | Behavior the ticket does not state goes to the PO or Later. A review fix repairs a bug.                   |
 | "The test passes, so it covers the behavior."             | Break the code on purpose. If no test fails, the test does not cover it.                                  |
+| "Each promised behavior fails a test, step 5 is done."    | Break each condition, guard and reset the task added too. One that no test catches is not covered.        |
+| "Same options as the hook next to mine: no new pattern."  | An option needs a reason of its own. With no reason, keep the default.                                    |
 
 ## Quick Reference
 
@@ -134,6 +137,9 @@ message for the PO).
 | Rule collides with the requirement           | `QUESTION` to the user                                           |
 | Weak code the task relies on                 | Pinning test, then fix                                           |
 | Weak code the task does not rely on          | One line in Later                                                |
+| Shared helper, type or constant exists       | Import it; do not write a second one                             |
+| Code next to yours sets an option, no reason | Keep the default; one line in Later                              |
+| Task adds a condition, guard or early return | Break it on purpose; a test must fail                            |
 | Review finding asks for new behavior         | `MESSAGE FOR THE PO` or Later, not a fix                         |
 | Ticket links a design                        | Compare the slice UI with the node; otherwise `no design`        |
 | Unrelated uncommitted changes, from a ticket | Work in a `git worktree`                                         |
@@ -151,6 +157,8 @@ message for the PO).
 - A plan step that breaks a repository rule
 - Asking for a ticket key the user did not mention
 - Changes to code the task does not rely on
+- An option copied from the code next to yours without its reason
+- A condition or guard the task added that no break was made for
 - Touching the user's uncommitted changes that are not part of the task
 - The plan file staged or committed
 - "Verification passed" without command output

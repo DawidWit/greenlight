@@ -206,10 +206,38 @@ class SkillContractTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, reviewing)
         self.assertIn(
-            "find how the code next to yours does the same thing, and reuse it",
+            "search the repository for one that already does the same job",
             implementing,
         )
         self.assertIn("A review fix that adds behavior", self.skill)
+
+    def test_options_need_a_reason_of_their_own(self):
+        implementing = normalize(
+            reference_path("implementing").read_text(encoding="utf-8")
+        )
+        for phrase in (
+            "and import it. Do not write a second one",
+            "An option that changes a default",
+            "is not a reason.",
+            "If you find no reason, keep the default.",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, implementing)
+        self.assertIn("An option copied from the code next to yours", self.skill)
+
+    def test_break_check_covers_each_new_condition(self):
+        implementing = normalize(
+            reference_path("implementing").read_text(encoding="utf-8")
+        )
+        publishing = normalize(reference_path("publishing").read_text(encoding="utf-8"))
+        for phrase in (
+            "one for each condition, guard, early return, reset and cleanup",
+            "For each break, at least one test must fail.",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, implementing)
+        self.assertIn("behaviors and conditions broken on purpose", publishing)
+        self.assertIn("A condition or guard the task added", self.skill)
 
     def test_tests_fail_when_the_code_breaks(self):
         implementing = normalize(
