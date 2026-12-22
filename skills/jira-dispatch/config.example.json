@@ -1,0 +1,22 @@
+{
+  "site": "example.atlassian.net",
+  "board_id": 42,
+  "project": "DEMO",
+  "auto_transition": false,
+  "columns": ["To Do", "In Progress"],
+  "statuses": {
+    "ready": ["To Do", "Selected for Development"],
+    "working": "In Progress",
+    "review": "In Review"
+  },
+  "repositories": {
+    "web": {
+      "path": "~/src/demo-web",
+      "origin": "git@github.com:example/demo-web.git"
+    },
+    "api": {
+      "path": "~/src/demo-api",
+      "origin": "https://github.com/example/demo-api.git"
+    }
+  }
+}
